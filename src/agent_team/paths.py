@@ -28,15 +28,14 @@ def bundled_root() -> Path | None:
 
 
 def default_canonical_dir() -> Path:
-    """`./canonical` when the working directory holds one (a checkout of this repository), else the
-    install's own copy. The caller may still pass `--canonical`."""
-    cwd = Path.cwd() / CANONICAL_DIRNAME
-    if cwd.is_dir():
-        return cwd
+    """The install's own copy. Never looked up in the working directory, which is usually the target
+    repository: its files must not choose the agents, policies or sandbox. A local `canonical/` is
+    used only when passed as `--canonical`."""
     for root in (_source_checkout(), bundled_root()):
         if root is not None:
             return root / CANONICAL_DIRNAME
-    return cwd  # does not exist; the caller's validation names it
+    # Missing from a broken install; the caller's validation names this path.
+    return Path(__file__).resolve().parent / "_bundled" / CANONICAL_DIRNAME
 
 
 def default_registry_for(canonical_dir: Path) -> Path:

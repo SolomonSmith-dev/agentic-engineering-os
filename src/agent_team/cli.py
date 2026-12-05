@@ -144,7 +144,7 @@ def init_repo(
 @app.command()
 def configure(
     repo: Path = typer.Argument(Path("."), help="Target repository; defaults to the current directory."),
-    canonical: Path | None = typer.Option(None, "--canonical", show_default="./canonical, else the install's own copy", help="Directory holding the canonical files."),
+    canonical: Path | None = typer.Option(None, "--canonical", show_default="the install's own copy", help="Directory holding the canonical files."),
     registry: Path | None = typer.Option(
         None, "--registry", help="Model registry; defaults to routing/registry.yaml next to --canonical."
     ),
@@ -264,7 +264,7 @@ def run(  # noqa: C901, PLR0912, PLR0915
     ),
     prompt_file: Path | None = typer.Option(None, "--prompt-file", help="Read the prompt from this file."),
     repo: Path = typer.Option(Path("."), "--repo", "-C", help="Target repository; defaults to the current directory."),
-    canonical: Path | None = typer.Option(None, "--canonical", show_default="./canonical, else the install's own copy", help="Directory holding the canonical files."),
+    canonical: Path | None = typer.Option(None, "--canonical", show_default="the install's own copy", help="Directory holding the canonical files."),
     registry: Path | None = typer.Option(
         None, "--registry", help="Model registry; defaults to routing/registry.yaml next to --canonical."
     ),
@@ -371,7 +371,7 @@ def run(  # noqa: C901, PLR0912, PLR0915
 def resume(
     run_id: str = typer.Argument(..., help="The interrupted workflow run to re-enter."),
     repo: Path = typer.Option(Path("."), "--repo", "-C", help="Target repository; defaults to the current directory."),
-    canonical: Path | None = typer.Option(None, "--canonical", show_default="./canonical, else the install's own copy", help="Directory holding the canonical files."),
+    canonical: Path | None = typer.Option(None, "--canonical", show_default="the install's own copy", help="Directory holding the canonical files."),
     registry: Path | None = typer.Option(
         None, "--registry", help="Model registry; defaults to routing/registry.yaml next to --canonical."
     ),
@@ -418,7 +418,7 @@ def inspect_cmd(
     summary: bool = typer.Option(
         False, "--summary", help="Print the stored map and every command's verification result; run nothing."
     ),
-    canonical: Path | None = typer.Option(None, "--canonical", show_default="./canonical, else the install's own copy", help="Directory holding the canonical files."),
+    canonical: Path | None = typer.Option(None, "--canonical", show_default="the install's own copy", help="Directory holding the canonical files."),
     registry: Path | None = typer.Option(
         None, "--registry", help="Model registry; defaults to routing/registry.yaml next to --canonical."
     ),
@@ -520,7 +520,7 @@ def eval_run(  # noqa: PLR0915
     ),
     timeout: float = typer.Option(1800, "--timeout", min=1, help="Kill each agent call (or mini-swe-agent) after this many seconds."),
     tasks_dir: Path = typer.Option(Path("evals/tasks"), "--tasks-dir", help="Directory of task files."),
-    canonical: Path | None = typer.Option(None, "--canonical", show_default="./canonical, else the install's own copy", help="Directory holding the canonical files."),
+    canonical: Path | None = typer.Option(None, "--canonical", show_default="the install's own copy", help="Directory holding the canonical files."),
     registry: Path | None = typer.Option(
         None, "--registry", help="Model registry; defaults to routing/registry.yaml next to --canonical."
     ),
