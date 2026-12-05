@@ -1,6 +1,6 @@
 # agent-team as Numenor's engine: design
 
-Date: 2026-10-31. Status: approved by Solomon 2026-10-31. Decision record: D-001 in the portfolio decision log; upstream decision: Numenor ADR 0003 ("AEOS is the engine, not a product").
+Date: 2026-10-31. Status: approved by Solomon 2026-10-31. Decision record: D-001 in the project decision log; upstream decision: Numenor ADR 0003 ("AEOS is the engine, not a product").
 
 ## 1. Intent
 
@@ -23,7 +23,7 @@ Goals (each names what it adds):
 | G7 Codex reviewer on the ChatGPT login, Claude Opus fallback | Cost: no new bill; resilience |
 | G8 One `trace.jsonl` per run | Observability; Numenor deliverable |
 | G9 Replay eval: five closed PRs (three from arda, two from a private repo), replayed from the pre-PR commit | Evidence; Numenor deliverable |
-| G10 Paid eval run with numbers in the README | Evidence; portfolio |
+| G10 Paid eval run with numbers in the README | Evidence |
 | G11 Dogfood: ARDA #70 through a Ledger task file to a draft PR | Step 15; Numenor slice one |
 | G12 Archive agent-crew and agent-factory on GitHub after G3 to G6 pass tests (Solomon approves each) | Maintenance: one repo instead of three |
 

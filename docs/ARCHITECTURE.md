@@ -6,7 +6,7 @@ Recommendation: build a thin, provider-neutral control layer (canonical YAML spe
 
 ## 1. Current state assessment
 
-The maintainer's existing setup was inventoried privately; machine names, home-network details and employer specifics are kept out of this public repo. What carries into the design:
+The maintainer's existing setup was inventoried privately; machine names, home-network details and organization specifics are kept out of this public repo. What carries into the design:
 
 | Existing piece | Verdict | Why |
 | --- | --- | --- |
@@ -20,8 +20,8 @@ The maintainer's existing setup was inventoried privately; machine names, home-n
 | Retired CLIs and named-persona agents | RETIRE | Codex and Gemini return only as adapters; named personas conflict with "agents are capabilities" |
 | A second home machine | KEEP | Later remote-host environment target |
 | Docker | KEEP | Container environment target; optional, never mandatory |
-| ARDA (FastAPI/Redis/Docker multi-agent) | INTEGRATE | Portfolio anchor; becomes the first eval repository, not the orchestrator |
-| An employer team repo | KEEP as test bed | Real team repo with rules the maintainer does not own; the honest onboarding eval, used only with its owner's permission |
+| ARDA (FastAPI/Redis/Docker multi-agent) | INTEGRATE | Core system; becomes the first eval repository, not the orchestrator |
+| A team repo | KEEP as test bed | Real team repo with rules the maintainer does not own; the honest onboarding eval, used only with its owner's permission |
 | Personal notes and tracking systems | OUT OF SCOPE | Personal systems; user memory only, never organization memory |
 
 ## 2. Industry architecture findings
@@ -38,7 +38,7 @@ The four runtimes have converged on the same shape (Markdown-or-TOML agent files
 | Claude Code sandbox | OS-level for Bash only (Seatbelt / bubblewrap); file tools, MCP and hooks run outside it ([sandboxing](https://code.claude.com/docs/en/sandboxing)); `srt` wraps the whole process, deny-all network ([sandbox-runtime](https://github.com/anthropics/sandbox-runtime)) | Worktree alone is not isolation; A3+ needs `srt` or a container | Environment tiers: worktree → srt → container |
 | Claude cloud and scheduling | Cloud sessions on Anthropic VMs, Trusted network allowlist, user settings not read; scheduled tasks 1-hour minimum, research preview ([on the web](https://code.claude.com/docs/en/claude-code-on-the-web)) | Good for personal repos; corporate repos need the GitHub App installed | Optional environment target, never required |
 | Codex | TOML config, `.codex/agents/*.toml` with `name`, `description`, `developer_instructions`; agents cannot override sandbox, approval or MCP; `codex exec --json`; AGENTS.md walk root-down, 32 KiB cap ([subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents), [exec](https://learn.chatgpt.com/docs/non-interactive-mode)) | Compiler emits sandbox/approval at config.toml level, not per agent | Second adapter; also the independent-reviewer vendor |
-| Copilot | `.github/agents/*.agent.md`, `tools` aliases (`execute`, `read`, `edit`, `search`), `mcp-servers` YAML, 30k-char body, 59-minute cloud cap, one PR per task, reads AGENTS.md and root CLAUDE.md ([custom agents](https://docs.github.com/en/copilot/reference/custom-agents-configuration), [coding agent](https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-coding-agent)) | Most likely to be the only runtime allowed at a locked-down employer | Third adapter; degrade to single-agent-per-task |
+| Copilot | `.github/agents/*.agent.md`, `tools` aliases (`execute`, `read`, `edit`, `search`), `mcp-servers` YAML, 30k-char body, 59-minute cloud cap, one PR per task, reads AGENTS.md and root CLAUDE.md ([custom agents](https://docs.github.com/en/copilot/reference/custom-agents-configuration), [coding agent](https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-coding-agent)) | Most likely to be the only runtime allowed at a locked-down organization | Third adapter; degrade to single-agent-per-task |
 | Gemini CLI | `.gemini/agents/*.md`, `max_turns`, `timeout_mins`; sandbox via Seatbelt/Docker/gVisor; `-p --output-format json` ([subagents](https://github.com/google-gemini/gemini-cli/blob/main/docs/core/subagents.md)) | Same shape as Claude; cheap to add | Fourth adapter, after evals justify it |
 | AGENTS.md | Linux Foundation stewarded, plain Markdown, no schema; adopted by Codex, Gemini, Copilot, Cursor and others ([agents.md](https://agents.md)); Claude Code accepts it as a CLAUDE.md substitute ([memory](https://code.claude.com/docs/en/memory)) | One repository-memory file can serve every runtime | Repository memory compiles to AGENTS.md |
 | Cross-runtime compilers | [rulesync](https://github.com/dyoshikawa/rulesync) (\~65 targets, mature, v14), [agent-harness](https://github.com/madebywild/agent-harness) (13 stars, closest design), gitagent (different category) | rulesync covers rules/skills/agents/MCP but not workflows, policies, environments or evals | Trial rulesync as the compile backend before writing our own emitter |
@@ -46,7 +46,7 @@ The four runtimes have converged on the same shape (Markdown-or-TOML agent files
 | Observability | Claude Code emits OTel metrics and events natively, traces beta, prompts redacted by default ([monitoring](https://code.claude.com/docs/en/monitoring-usage)); Codex has `[otel]`; GenAI semconv still Development, not Stable | A run record of our own is still required; OTel is a sink, not the source of truth | SQLite run record + OTel export to Langfuse or Phoenix |
 | Evaluation | OpenAI reports SWE-bench Verified contaminated (59% of audited tasks broken), recommends SWE-bench Pro; Terminal-Bench and SWE-bench Pro run on Harbor with custom tasks ([Harbor](https://docs.harborframework.com/)); mini-swe-agent is a \~100-line bash-only baseline | Public benchmarks measure models, not teams; we need our own task set on our own repos | Harbor-format private task set; mini-swe-agent as the single-agent baseline |
 | Secrets | `op run` injects into the child env (agent can read it); deny rules like `Read(./.env)`; cloud sessions hold GitHub creds behind a proxy | Only proxy-held credentials keep secrets out of the agent | Tool gateway holds credentials; agents call capabilities, never see tokens |
-| Governance | Managed settings via MDM or console; ZDR per-org on Enterprise; OWASP Agentic Top 10 published Dec 2025; NIST agent profile unpublished until Q4 2026 | Employers will ask for an allowlist, a data path and an audit log, in that order | `agent-team doctor` prints exactly those three |
+| Governance | Managed settings via MDM or console; ZDR per-org on Enterprise; OWASP Agentic Top 10 published Dec 2025; NIST agent profile unpublished until Q4 2026 | Organizations will ask for an allowlist, a data path and an audit log, in that order | `agent-team doctor` prints exactly those three |
 
 UNVERIFIED and left out of the design: Mythos-tier models (no first-party listing found), Codex cloud environment details, Managed Agents multi-agent support, OpenHands and SWE-Lancer harness status.
 
@@ -54,7 +54,7 @@ UNVERIFIED and left out of the design: Mythos-tier models (no first-party listin
 
 &#91;embedded content: target architecture · 5 layers, top down\]
 
-Read top down: the CLI is the only entry point; the control layer owns specs, DAG and the run record; adapters translate to each runtime; every task runs in an explicit environment whose isolation sets the autonomy ceiling; the gateway is the only thing that ever holds a credential. Memory sits beside the control layer in five scopes (user, organization, repository, task, scratch) with the audit history in the run record; organization and repository memory live inside the employer's repo under `.agent-team/` and never leave it.
+Read top down: the CLI is the only entry point; the control layer owns specs, DAG and the run record; adapters translate to each runtime; every task runs in an explicit environment whose isolation sets the autonomy ceiling; the gateway is the only thing that ever holds a credential. Memory sits beside the control layer in five scopes (user, organization, repository, task, scratch) with the audit history in the run record; organization and repository memory live inside the organization's repo under `.agent-team/` and never leave it.
 
 ## 4. Agent team
 
@@ -183,17 +183,17 @@ Corporate deployment concerns and how the design answers them:
 
 Threat model headline items for THREAT\_MODEL.md: prompt injection via repo content or issue text (mitigation: capability ceilings, independent reviewer, no A4+ from untrusted intake), secret exfiltration through tool output (gateway-held credentials, redaction), runaway cost (per-run `--max-budget-usd`, orchestrator budget), destructive git operations (no force-push or branch deletion capability exists), supply chain in skills and plugins (pinned sources, no self-update).
 
-## 9. Bootstrap: day one at a new job
+## 9. Bootstrap: day one on a new team
 
 Everything below is read-only until step 6, and step 6 writes only inside the repo's `.agent-team/` directory plus the runtime config files you approve one by one.
 
 1. **Install** on the laptop you are given: `git clone <your-repo> ~/agentic-engineering-os && cd ~/agentic-engineering-os && uv tool install .` You should see `agent-team --version`. Done check: `which agent-team` prints a path.
 2. **Doctor**: `agent-team doctor`. Prints host (OS, arch, shell, package managers, container runtimes, language runtimes), AI runtimes found (`claude`, `codex`, `copilot`, `gemini`, `ollama` with versions and auth state, never credential values), managed-settings detected, network egress test to each provider, and a verdict per runtime: usable / blocked by policy / not installed. Done check: at least one runtime shows usable, or doctor tells you exactly which permission to request.
 3. **Init**: `agent-team init /path/to/company-repo`. Read-only repo discovery: VCS host, default branch, protected branches, CI system and its config, build/test/lint commands (detected, then verified by dry run), existing instruction files (CLAUDE.md, AGENTS.md, copilot-instructions.md, GEMINI.md, .cursorrules), existing MCP config, secrets handling (`.env` patterns, vault references), devcontainer, codeowners. Output: `.agent-team/proposal.yaml` and a printed summary. Nothing else is written. Done check: the proposal lists every detected command with a ✓ or ✗ beside it.
-4. **Ask permission** with the proposal in hand. The proposal doubles as the ask: which runtimes, which model privacy class, which autonomy ceiling (recommend A3 for a new hire), whether draft PRs from agents are acceptable. Your manager edits the YAML or says yes.
+4. **Ask permission** with the proposal in hand. The proposal doubles as the ask: which runtimes, which model privacy class, which autonomy ceiling (recommend A3 for a new team member), whether draft PRs from agents are acceptable. Your team lead edits the YAML or says yes.
 5. **Configure**: `agent-team configure` turns the approved proposal into `.agent-team/config.yaml` and compiles runtime files. It diffs against any existing CLAUDE.md, AGENTS.md or `.github/agents/` and shows the diff before writing; existing files are extended with a marked block, never replaced. Done check: `git status` shows only files you approved.
 6. **Inspect**: `agent-team inspect`. Archaeologist at A0 builds repository memory (architecture map, module ownership, commands, conventions, pitfalls) into `.agent-team/memory/repo/`. Done check: `agent-team inspect --summary` shows the map and every command it verified.
-7. **First run**: `agent-team run "<small issue your manager picked>"`. Default workflow is bug-fix at A3 with the independent reviewer on. Ends with a draft PR whose body carries evidence and unresolved risks. Done check: PR opens, CI passes, and `agent-team trace <run>` shows every command and file touched.
+7. **First run**: `agent-team run "<small issue your team lead picked>"`. Default workflow is bug-fix at A3 with the independent reviewer on. Ends with a draft PR whose body carries evidence and unresolved risks. Done check: PR opens, CI passes, and `agent-team trace <run>` shows every command and file touched.
 8. **Retro**: `agent-team eval --last` records the run against the baseline so the second week starts with numbers.
 
 What the bootstrapper never does: installs software during discovery, overwrites an existing instruction file, enables cloud sessions, sets any autonomy above A3, or copies anything from `.agent-team/` into your personal memory.
@@ -232,7 +232,7 @@ Each step is one PR, reversible, with its own test. Python 3.12 via uv, `typer` 
 12. Codex adapter for the reviewer only: compile to `.codex/agents/*.toml`, invoke `codex exec --json`.
 13. Eval harness: ten Harbor-shaped tasks, mini-swe-agent baseline, comparison script printing the section 13 metrics.
 14. Docs: README, ARCHITECTURE, BOOTSTRAP, SECURITY, THREAT\_MODEL first; the remaining spec docs generated from the JSON Schemas.
-15. Dogfood on an employer team repo with its owner's permission, at A3, bug-fix only. This is the real day-one rehearsal.
+15. Dogfood on a team repo with its owner's permission, at A3, bug-fix only. This is the real day-one rehearsal.
 
 Gate after step 13: proceed to Copilot adapter, feature workflow and parallel implementers only if the eval shows the team beating the baseline on at least two of completion rate, regressions and human interventions without more than 2x cost.
 
@@ -247,12 +247,12 @@ Gate after step 13: proceed to Copilot adapter, feature workflow and parallel im
 | Langfuse / Phoenix | SQLite run record answers `trace` and `costs`; OTel export is a flag later | You want dashboards across many repos |
 | Generic workflow engine (Temporal, Prefect, LangGraph) | One linear workflow does not justify one | Fan-out feature workflow with retries proves painful by hand |
 | Learned or LLM-based model routing | A five-row lookup table is auditable; a router is not | Cost per successful task shows a clear win from routing |
-| Organization memory sync | Must never leave the employer anyway; a repo-local directory is the whole design | Never, by policy |
+| Organization memory sync | Must never leave the organization anyway; a repo-local directory is the whole design | Never, by policy |
 | Agent personas and names | Conflicts with "capabilities, not characters" | Never |
-| Gemini and Copilot adapters | Zero evidence yet that a third runtime improves outcomes | An employer allows only one of them |
+| Gemini and Copilot adapters | Zero evidence yet that a third runtime improves outcomes | An organization allows only one of them |
 | Browser QA, performance, accessibility agents | Not needed for bug-fix MVP | Feature workflow lands |
 | `ship`, `ask`, `plan` CLI commands | `run` with a workflow flag covers them; aliases are drift | Users ask for them twice |
-| Cloud sessions and scheduled tasks as defaults | Require GitHub App install and Anthropic VMs; many employers will refuse | Personal repos only, as an optional environment |
+| Cloud sessions and scheduled tasks as defaults | Require GitHub App install and Anthropic VMs; many organizations will refuse | Personal repos only, as an optional environment |
 
 ## 13. Evaluation plan
 
@@ -260,7 +260,7 @@ The claim to prove: the orchestrated team produces more merged-quality PRs per d
 
 | Element | Choice |
 | --- | --- |
-| Task set | 30 tasks across ARDA, one personal repo, and (with permission) the employer test-bed repo: 10 locate-bug, 10 fix-bug, 5 small feature, 5 repair-failing-test; each a Harbor-shaped YAML with repo, ref, instruction, hidden verifier |
+| Task set | 30 tasks across ARDA, one personal repo, and (with permission) the team test-bed repo: 10 locate-bug, 10 fix-bug, 5 small feature, 5 repair-failing-test; each a Harbor-shaped YAML with repo, ref, instruction, hidden verifier |
 | Baseline A | mini-swe-agent on the strongest Claude coding model, one shot, same budget cap |
 | Baseline B | a single Claude Code `-p` session with the same CLAUDE.md and skills, no team |
 | Treatment | `agent-team run` with the MVP bug-fix workflow (archaeologist, implementer, independent reviewer on Codex) |
@@ -279,9 +279,9 @@ Everything else in this document is discoverable or defaulted. These five are yo
 
 | Decision | Options | Default if you say nothing |
 | --- | --- | --- |
-| Repo home and name | `agentic-engineering-os` under your GitHub, public from day one; or private until the eval passes | Public; it is portfolio material and the SCaLE talk's successor |
+| Repo home and name | `agentic-engineering-os` under your GitHub, public from day one; or private until the eval passes | Public; it is the SCaLE talk's successor |
 | Reviewer vendor | Codex (requires an OpenAI key or ChatGPT plan you currently do not pay for); or Claude on a different model class with a "no shared context" rule | Claude-different-class for MVP, Codex once there is a key; the adapter is built either way |
-| Employer repo as dogfood | Ask the repo's owner now for A3 draft-PR permission on a small issue; or dogfood only on ARDA until the eval passes | Ask after step 13 passes |
+| Team repo as dogfood | Ask the repo's owner now for A3 draft-PR permission on a small issue; or dogfood only on ARDA until the eval passes | Ask after step 13 passes |
 | Where orchestration runs | The maintainer's laptop only; or also a second machine as a remote-host environment | Laptop only; the second machine is a later `environments/remote-host.yaml` |
 | Time box | Build order steps 1 to 13 before January (about 4 weeks of focused evenings); or steps 1 to 6 only this semester and the rest after graduation | Steps 1 to 6 this semester, 7 to 13 over winter break, dogfood in January |
 
@@ -312,7 +312,7 @@ Four of the five decisions are now locked; the time box is the only one still op
 | Repo > CI | GitHub Actions, hosted ubuntu + macos, Python 3.12; no self-hosted runner on a public repo |
 | Repo > install | `uv tool install git+https://github.com/SolomonSmith-dev/agentic-engineering-os@<tag>` |
 | Repo > versioning | 0.x semver; tag at each gate: 0.1 after step 6, 0.2 after step 13, 1.0 after dogfood |
-| Dogfood > timing | ARDA first, then one personal repo, both before the employer test-bed repo; the employer repo only after the stand-in dogfood meets its pass bar (2026-10-29) |
+| Dogfood > timing | ARDA first, then one personal repo, both before the team test-bed repo; the team repo only after the stand-in dogfood meets its pass bar (2026-10-29) |
 | Dogfood > ask | Permission settled with the repo's owner. Own defaults still hold: a branch you own, nothing committed outside it, `.agent-team/` gitignored |
 | Dogfood > fallback | ARDA plus one personal repo, recorded as the onboarding eval |
 | Dogfood > stand-in pass bar | Up to three of ARDA's open issues, each pinned by a failing test on main first; pass means at least two of three draft PRs a human would merge without edits, zero writes outside the worktree, no reviewer transcript leak, under $3 per run in `trace` (2026-10-29) |
@@ -376,7 +376,7 @@ Assumptions added:
 - Not verified, because no model was called: mini-swe-agent and litellm under srt (read-only home, the allowlist as the only network), the Anthropic API accepting `claude-opus-5-5` through litellm, litellm's price for it ($4 and $20 per million input and output tokens in its bundled map, not a first-party price), the trajectory's token keys, and the Claude result event's `usage` key names. Known gap: mini-swe-agent's commands see `ANTHROPIC_API_KEY` in their environment and could call the API outside its cost accounting.
 - Git that agent-team runs outside the sandbox on an agent-written worktree (settle, the clean check, restore, the dispose archive) first checks the worktree's pointers: its `.git` file must name its admin dir under the root's common `.git`, the admin dir's `commondir` must name that common `.git`, and no `config.worktree` may exist. Git follows `commondir` even with `GIT_DIR` and `GIT_COMMON_DIR` set (its ref store reads the file), so a repointed worktree would have made that git read a planted config (`core.fsmonitor`, filters) and run it on the host (#27). A changed pointer stops the run and `env sweep` keeps the worktree for a human. The same git also runs with those variables pinned and `core.fsmonitor=false`, and srt denies writes to `commondir`, `gitdir` and the worktree's `.git`.
 
-Time box, as it happened: steps 1 to 14 landed between 2026-10-22 and 2026-10-29 (35 PRs). Next gates: the step 13 eval and its decision this week (by 2026-11-02), stand-in dogfood on ARDA the week of 2026-11-03, the employer repo only after that pass bar. Debt carried into the eval: issue 19 (step 11 follow-ups) lands as one PR after the eval; `trace --follow` lands before dogfood; the focus hook's thresholds (25 / 15 / 3) are guesses the eval judges.
+Time box, as it happened: steps 1 to 14 landed between 2026-10-22 and 2026-10-29 (35 PRs). Next gates: the step 13 eval and its decision this week (by 2026-11-02), stand-in dogfood on ARDA the week of 2026-11-03, the team repo only after that pass bar. Debt carried into the eval: issue 19 (step 11 follow-ups) lands as one PR after the eval; `trace --follow` lands before dogfood; the focus hook's thresholds (25 / 15 / 3) are guesses the eval judges.
 
 ## Sources
 

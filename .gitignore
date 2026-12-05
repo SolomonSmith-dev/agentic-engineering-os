@@ -18,5 +18,5 @@ build/
 graphify-out/
 .DS_Store
 
-# Maintainer-only notes (machine inventory, employer and dogfood details), never committed
+# Maintainer-only notes (machine inventory, organization and dogfood details), never committed
 docs/private/
