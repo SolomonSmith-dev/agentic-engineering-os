@@ -1,5 +1,7 @@
+import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -58,6 +60,40 @@ def test_a_broken_install_does_not_fall_back_to_the_working_directory(
     found = paths.default_canonical_dir()
     assert not found.is_relative_to(lookalike_repo), found
     assert not found.exists()
+
+
+@pytest.mark.parametrize(
+    ("site", "bundled"), [("vendor", True), ("src", True), ("vendor", False), ("src", False)]
+)
+def test_a_package_installed_inside_a_repo_never_takes_that_repos_files(
+    tmp_path: Path, site: str, bundled: bool
+) -> None:
+    """A wheel installed under a target repository, with or without its bundled copy intact."""
+    root = tmp_path / "target"
+    shutil.copytree(REPO / "canonical", root / "canonical")
+    shutil.copytree(REPO / "routing", root / "routing")
+    (root / "pyproject.toml").write_text('[project]\nname = "target"\n', encoding="utf-8")
+    package = root / site / "agent_team"
+    shutil.copytree(REPO / "src" / "agent_team", package, ignore=shutil.ignore_patterns("__pycache__"))
+    if bundled:
+        shutil.copytree(REPO / "canonical", package / "_bundled" / "canonical")
+        shutil.copytree(REPO / "routing", package / "_bundled" / "routing")
+    code = "from agent_team import paths; print(paths.__file__); print(paths.default_canonical_dir())"
+    result = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=tmp_path,
+        env={**os.environ, "PYTHONPATH": str(root / site)},
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    module, found = (Path(line) for line in result.stdout.splitlines())
+    assert module == package.resolve() / "paths.py"
+    assert found == package.resolve() / "_bundled" / "canonical"
+
+
+def test_this_source_tree_uses_its_own_copy() -> None:
+    assert paths.default_canonical_dir() == REPO / "canonical"
 
 
 def test_bundled_copy_is_absent_or_complete() -> None:
