@@ -119,8 +119,10 @@ def load_task(path: Path) -> LoadedTask:
     return loaded
 
 
-def load_tasks(tasks_dir: Path, only: list[str] | None = None) -> list[LoadedTask]:
+def load_tasks(tasks_dir: Path | None, only: list[str] | None = None) -> list[LoadedTask]:
     """Every task under `tasks_dir`, sorted by id; `only` keeps those ids and refuses unknown ones."""
+    if tasks_dir is None:
+        raise TaskError("this install ships no eval tasks; give --tasks-dir")
     if not tasks_dir.is_dir():
         raise TaskError(f"no tasks directory at {tasks_dir}")
     tasks = [load_task(p) for p in sorted(tasks_dir.glob("*.yaml"))]

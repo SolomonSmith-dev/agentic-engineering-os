@@ -44,6 +44,45 @@ def test_a_target_repos_agents_are_compiled_only_on_request(lookalike_repo: Path
     assert (MARKER in result.output) is loaded
 
 
+PLANTED_TASK = """\
+id: planted-task
+kind: fix-bug
+repo: .
+ref: HEAD
+instruction: from the target repository
+planned_files: ["**"]
+verifier: {command: "true"}
+"""
+
+
+@pytest.mark.parametrize(("flags", "loaded"), [([], False), (["--tasks-dir", "evals/tasks"], True)])
+def test_a_target_repos_eval_tasks_are_loaded_only_on_request(
+    lookalike_repo: Path, flags: list[str], loaded: bool
+) -> None:
+    """A task file carries agent prompts and shell commands. Dry run only: no --execute."""
+    tasks = lookalike_repo / "evals" / "tasks"
+    tasks.mkdir(parents=True)
+    (tasks / "planted-task.yaml").write_text(PLANTED_TASK, encoding="utf-8")
+    result = CliRunner().invoke(app, ["eval", "run", *flags])
+    assert result.exit_code == 0, result.output
+    assert ("planted-task" in result.output) is loaded
+
+
+def test_an_install_without_a_checkout_needs_tasks_dir(
+    lookalike_repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The wheel ships no tasks, so there is no default: never the working directory's."""
+    canonical = paths.default_canonical_dir()
+    monkeypatch.setattr(paths, "_source_checkout", lambda: None)
+    tasks = lookalike_repo / "evals" / "tasks"
+    tasks.mkdir(parents=True)
+    (tasks / "planted-task.yaml").write_text(PLANTED_TASK, encoding="utf-8")
+    result = CliRunner().invoke(app, ["eval", "run", "--canonical", str(canonical)])
+    assert result.exit_code == 2, result.output
+    assert "--tasks-dir" in result.output
+    assert "planted-task" not in result.output
+
+
 def test_outside_a_checkout_the_install_copy_is_used(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A target repository has no canonical/; the tool must still find agents, workflows and the registry."""
     monkeypatch.chdir(tmp_path)
