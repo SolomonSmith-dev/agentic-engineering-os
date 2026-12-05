@@ -62,17 +62,27 @@ def test_a_broken_install_does_not_fall_back_to_the_working_directory(
     assert not found.exists()
 
 
+TABLE = '[project]\nname = "target"\n'
+
+
 @pytest.mark.parametrize(
-    ("site", "bundled"), [("vendor", True), ("src", True), ("vendor", False), ("src", False)]
+    ("site", "bundled", "pyproject"),
+    [
+        ("vendor", True, TABLE),
+        ("src", True, TABLE),
+        ("vendor", False, TABLE),
+        ("src", False, TABLE),
+        ("src", False, 'project = "target"\n'),
+    ],
 )
 def test_a_package_installed_inside_a_repo_never_takes_that_repos_files(
-    tmp_path: Path, site: str, bundled: bool
+    tmp_path: Path, site: str, bundled: bool, pyproject: str
 ) -> None:
     """A wheel installed under a target repository, with or without its bundled copy intact."""
     root = tmp_path / "target"
     shutil.copytree(REPO / "canonical", root / "canonical")
     shutil.copytree(REPO / "routing", root / "routing")
-    (root / "pyproject.toml").write_text('[project]\nname = "target"\n', encoding="utf-8")
+    (root / "pyproject.toml").write_text(pyproject, encoding="utf-8")
     package = root / site / "agent_team"
     shutil.copytree(REPO / "src" / "agent_team", package, ignore=shutil.ignore_patterns("__pycache__"))
     if bundled:
