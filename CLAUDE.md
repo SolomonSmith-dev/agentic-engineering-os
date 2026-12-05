@@ -37,3 +37,17 @@ When `graphify-out/graph.json` exists, answer codebase questions with `graphify 
 - No secrets, tokens, or `.env` values in commits, docs, or chat logs.
 - Prefer project `AGENTS.md` when present; do not fork policy into duplicate files.
 - Done means verified commands, not summaries of imagined output.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues for SolomonSmith-dev/agentic-engineering-os (`gh` CLI). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five roles: needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
