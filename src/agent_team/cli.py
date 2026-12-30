@@ -46,7 +46,7 @@ from agent_team.eval.store import RESULTS
 from agent_team.memory import DEFAULT_COMMAND_TIMEOUT_S, MEMORY_DIR, InspectError, inspect_repo, render_memory_summary
 from agent_team import lessons as lessons_mod
 from agent_team.orchestrator import OrchestratorError, default_executor_factory, resume_workflow, run_workflow
-from agent_team.paths import default_canonical_dir
+from agent_team.paths import default_canonical_dir, default_tasks_dir
 from agent_team.routing import REGISTRY_PATH, RegistryError, default_registry_path, load_registry, resolve_model
 from agent_team.run_agent import RunAgentError, load_canonical, run_agent
 from agent_team.runs import RunStore, RunStoreError, UnknownRunError, render_run_list, render_trace
@@ -519,7 +519,7 @@ def eval_run(  # noqa: PLR0915
         None, "--baseline-model", help=f"Registry model for both baselines; default the {BASELINE_CLASS} class's."
     ),
     timeout: float = typer.Option(1800, "--timeout", min=1, help="Kill each agent call (or mini-swe-agent) after this many seconds."),
-    tasks_dir: Path = typer.Option(Path("evals/tasks"), "--tasks-dir", help="Directory of task files."),
+    tasks_dir: Path | None = typer.Option(None, "--tasks-dir", show_default="the source checkout's evals/tasks", help="Directory of task files."),
     canonical: Path | None = typer.Option(None, "--canonical", show_default="the install's own copy", help="Directory holding the canonical files."),
     registry: Path | None = typer.Option(
         None, "--registry", help="Model registry; defaults to routing/registry.yaml next to --canonical."
@@ -542,7 +542,7 @@ def eval_run(  # noqa: PLR0915
     registry_path = registry or default_registry_path(canonical)
     try:
         store = EvalStore.open(repo)
-        loaded = load_tasks(tasks_dir, _csv(tasks) or None)
+        loaded = load_tasks(tasks_dir or default_tasks_dir(), _csv(tasks) or None)
         model = baseline_model(registry_path, baseline)
         team = treatment_models(registry_path)
         probe_model = resolve_model(load_registry(registry_path), "cheap", runtime="claude").model

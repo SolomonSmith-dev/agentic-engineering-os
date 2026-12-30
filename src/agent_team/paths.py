@@ -55,5 +55,12 @@ def default_canonical_dir() -> Path:
     return Path(__file__).resolve().parent / "_bundled" / CANONICAL_DIRNAME
 
 
+def default_tasks_dir() -> Path | None:
+    """The source checkout's eval tasks, or None: a task file carries agent prompts and shell commands,
+    so the working directory never chooses them, and the wheel ships none."""
+    checkout = _source_checkout()
+    return None if checkout is None else checkout / "evals" / "tasks"
+
+
 def default_registry_for(canonical_dir: Path) -> Path:
     return canonical_dir.parent / REGISTRY_RELATIVE
